@@ -1,0 +1,30 @@
+name: Execute notebook
+
+# Выполняет блокнот и сохраняет в нём результаты и графики
+on:
+  push:
+    paths: ["**.ipynb", ".github/workflows/execute-notebook.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install pandas numpy matplotlib scipy scikit-learn nbconvert ipykernel
+      - name: Execute notebook
+        run: jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=1200 PR4_ml_experiments.ipynb
+      - name: Commit results
+        run: |
+          git config user.name "gegechkor1"
+          git config user.email "147940799+gegechkor1@users.noreply.github.com"
+          git add PR4_ml_experiments.ipynb
+          git commit -m "Блокнот выполнен: добавлены результаты и графики" || echo "Нет изменений"
+          git push
